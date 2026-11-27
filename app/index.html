@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Friday Deal Finder — Real 2026 Deals, Checked Today</title>
+<meta name="description" content="24 real Black Friday and Cyber Monday 2026 deals, each checked at its store on Nov 27, 2026, with sale price, usual price, discount, store link and an honest read on whether it is really a deal.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Black Friday · Nov 27 — Cyber Monday · Nov 30, 2026</p>
+    <h1>Black Friday Deal Finder</h1>
+    <p>Real deals, checked by hand at the stores today — not last year's prices,
+    not padded "was" prices. Every card shows the sale price, the usual price,
+    the discount, when it was checked, where it was read, and whether it is
+    really a deal.</p>
+    <div class="stats">
+      <div class="stat"><strong id="stat-deals">24</strong><span>deals checked</span></div>
+      <div class="stat"><strong id="stat-discount">—</strong><span>average discount</span></div>
+      <div class="stat"><strong id="stat-saved">—</strong><span>total savings if you bought one of each</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search deals — try “AirPods”, “TV” or “Dyson”" aria-label="Search deals">
+    <label for="category">Category</label>
+    <select id="category">
+      <option value="All">All categories</option>
+    </select>
+    <label for="store">Store</label>
+    <select id="store">
+      <option value="All">All stores</option>
+    </select>
+    <label for="discount">Discount</label>
+    <select id="discount">
+      <option value="0">Any discount</option>
+      <option value="25">25% off or more</option>
+      <option value="40">40% off or more</option>
+      <option value="50">50% off or more</option>
+    </select>
+    <label for="sort">Sort</label>
+    <select id="sort">
+      <option value="discount">Best deals first</option>
+      <option value="savings">Biggest savings first</option>
+      <option value="price-low">Price: low to high</option>
+      <option value="price-high">Price: high to low</option>
+    </select>
+    <button type="button" id="reset-filters">Clear filters</button>
+  </div>
+
+  <p class="result-count" id="result-count">Showing 24 of 24 deals, best deals first</p>
+
+  <div class="grid" id="deal-grid"></div>
+
+  <p class="empty" id="empty-note" hidden>No deals match those filters. Try clearing the search or lowering the discount.</p>
+</main>
+
+<footer>
+  <p>How the prices were checked: each deal was read on Nov 27, 2026 (UTC) from the
+  store named on its card or from a deals source that names that store — CNN Underscored,
+  Slickdeals, MacRumors, 9to5Toys, TechSpot, Product Bible, and the stores' own
+  Black Friday releases. Prices can change; the store page is the final word.</p>
+  <p>“New low” means the source reports the lowest price it has seen; “Strong price”
+  means a large cut on a popular item; “Routine deal” means a modest or recurring cut.
+  Discounts are computed from the two prices shown on each card.</p>
+  <p>Black Friday Deal Finder — an original, independent roundup. Store names belong to
+  their owners; links go to the stores so you can check the price yourself.</p>
+</footer>
+</body>
+</html>
