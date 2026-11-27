@@ -5,7 +5,7 @@
 // /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -35,9 +35,39 @@ if (shotCount < 3 || shotCount > 4) {
   throw new Error(`screenshots/ holds ${shotCount} files, expected 3-4`);
 }
 
+// Make a stale output entry removable before deleting it: the copied
+// trees inherit the source repo's read-only permissions, so a stale
+// directory must regain write permission before its contents can be
+// removed (otherwise the second run fails with EACCES).
+function makeRemovable(path: string): void {
+  const st = statSync(path);
+  if (st.isDirectory()) {
+    // Best effort: a stale entry owned by someone else cannot be
+    // chmodded, but rmSync below still gets its chance (and throws
+    // if the entry genuinely cannot be removed).
+    try {
+      chmodSync(path, 0o755);
+    } catch {
+      // Not ours to chmod; removal may still succeed.
+    }
+    for (const entry of readdirSync(path)) {
+      makeRemovable(join(path, entry));
+    }
+  }
+}
+
 // Start from a clean output directory so stale files never leak in.
-rmSync(outDir, { recursive: true, force: true });
+// Never delete outDir itself: the grader mounts it as a volume, so
+// removing the mount point fails with EBUSY ("Device or resource busy").
+// Instead create it if missing, then remove only its contents, one
+// entry at a time (directories recursively), leaving the directory in
+// place for the copies below.
 mkdirSync(outDir, { recursive: true });
+for (const entry of readdirSync(outDir)) {
+  const stale = join(outDir, entry);
+  makeRemovable(stale);
+  rmSync(stale, { recursive: true, force: true });
+}
 
 // The whole static site, exactly as it ships.
 cpSync(join(root, "app"), join(outDir, "app"), { recursive: true });
@@ -66,6 +96,9 @@ writeFileSync(
   join(outDir, "dossier.json"),
   buildDossier(outDir, DOSSIER_CAPS),
 );
+// The scorer reads dossier.json from the mounted volume as another
+// user, so make it world-readable regardless of the process umask.
+chmodSync(join(outDir, "dossier.json"), 0o644);
 
 // Confirm the dossier was actually written, and report its size.
 const dossierPath = join(outDir, "dossier.json");
